@@ -1,5 +1,10 @@
 # Release notes and future improvements
 
+## Added in 0.8.0
+
+- **Last sleep:** duration of the last suspend on battery, the battery percent it used, and the drain per hour, read from the record Omarchy's sleep-stats hook writes to `/run/omarchy/last-sleep`. Like Omarchy's own panel, only suspends on battery of at least 5 minutes are shown.
+- **Shallow sleep warning:** when an s2idle suspend spent less than 80% in the hardware's deep sleep (S0ix), the panel says so; the battery then drains much faster with the lid closed.
+
 ## Added in 0.7.0
 
 - **Screen-on time** in Battery history: hours with the screen on over the last 24 hours, per hour and in total, plus the battery percent used, read from the hourly tallies Omarchy 4.6's own battery service keeps in `~/.local/state/omarchy/battery/usage.json`. Hidden on older Omarchy versions without that file.

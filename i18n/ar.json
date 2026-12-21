@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "طاقة البطارية يوميًا",
   "SCREEN ON · %1 · BATTERY USED %2": "الشاشة قيد التشغيل · %1 · البطارية المستهلكة %2",
   " · Screen on (24 h): %1": " · الشاشة قيد التشغيل (24 ساعة): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "يأتي وقت تشغيل الشاشة واستهلاك البطارية لكل ساعة من خدمة البطارية في Omarchy."
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "يأتي وقت تشغيل الشاشة واستهلاك البطارية لكل ساعة من خدمة البطارية في Omarchy.",
+  "Last sleep": "آخر سكون",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "سكون خفيف: %1 فقط في السكون العميق. تنفد البطارية أسرع أثناء سكون الحاسوب. غالبًا ما يبقيه جهاز أو تطبيق مستيقظًا."
 }

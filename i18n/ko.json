@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "일별 배터리 에너지 사용량",
   "SCREEN ON · %1 · BATTERY USED %2": "화면 켜짐 · %1 · 배터리 사용 %2",
   " · Screen on (24 h): %1": " · 화면 켜짐 (24시간): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "시간별 화면 켜짐 시간과 배터리 사용량은 Omarchy 배터리 서비스에서 가져옵니다."
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "시간별 화면 켜짐 시간과 배터리 사용량은 Omarchy 배터리 서비스에서 가져옵니다.",
+  "Last sleep": "마지막 절전",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "얕은 절전: 깊은 절전은 %1에 불과합니다. 절전 중 배터리가 더 빨리 닳습니다. 장치나 앱이 노트북을 깨워 두는 경우가 많습니다."
 }

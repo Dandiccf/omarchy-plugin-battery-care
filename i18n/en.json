@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "BATTERY ENERGY USED PER DAY",
   "SCREEN ON · %1 · BATTERY USED %2": "SCREEN ON · %1 · BATTERY USED %2",
   " · Screen on (24 h): %1": " · Screen on (24 h): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Screen-on time and battery used per hour come from Omarchy's battery service."
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Screen-on time and battery used per hour come from Omarchy's battery service.",
+  "Last sleep": "Last sleep",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake."
 }

@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "每日电池能耗",
   "SCREEN ON · %1 · BATTERY USED %2": "屏幕开启 · %1 · 已用电量 %2",
   " · Screen on (24 h): %1": " · 屏幕开启（24 小时）：%1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "每小时的屏幕开启时间和电量消耗来自 Omarchy 的电池服务。"
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "每小时的屏幕开启时间和电量消耗来自 Omarchy 的电池服务。",
+  "Last sleep": "上次睡眠",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "浅睡眠：深度睡眠仅占 %1。睡眠时电池耗电更快。通常是某个设备或应用让笔记本保持唤醒。"
 }

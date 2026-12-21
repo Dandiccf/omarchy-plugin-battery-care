@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "प्रतिदिन बैटरी ऊर्जा उपयोग",
   "SCREEN ON · %1 · BATTERY USED %2": "स्क्रीन चालू · %1 · बैटरी उपयोग %2",
   " · Screen on (24 h): %1": " · स्क्रीन चालू (24 घंटे): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "प्रति घंटे स्क्रीन चालू समय और बैटरी उपयोग Omarchy की बैटरी सेवा से आते हैं।"
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "प्रति घंटे स्क्रीन चालू समय और बैटरी उपयोग Omarchy की बैटरी सेवा से आते हैं।",
+  "Last sleep": "पिछली स्लीप",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "हल्की स्लीप: केवल %1 गहरी स्लीप में। स्लीप के दौरान बैटरी तेज़ी से खत्म होती है। अक्सर कोई डिवाइस या ऐप लैपटॉप को जगाए रखता है।"
 }

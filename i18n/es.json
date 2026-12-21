@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "ENERGÍA DE BATERÍA POR DÍA",
   "SCREEN ON · %1 · BATTERY USED %2": "PANTALLA ENCENDIDA · %1 · BATERÍA USADA %2",
   " · Screen on (24 h): %1": " · Pantalla encendida (24 h): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "El tiempo de pantalla encendida y la batería usada por hora proceden del servicio de batería de Omarchy."
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "El tiempo de pantalla encendida y la batería usada por hora proceden del servicio de batería de Omarchy.",
+  "Last sleep": "Última suspensión",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "Suspensión ligera: solo %1 en sueño profundo. La batería se descarga más rápido mientras el portátil está suspendido. A menudo un dispositivo o una app lo mantiene despierto."
 }

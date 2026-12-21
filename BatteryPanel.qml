@@ -71,6 +71,11 @@ Panel {
   // file it saves on every screen, power-source and hour change.
   readonly property string omarchyUsagePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/battery/usage.json"
   property string omarchyUsage: ""
+  // Written by Omarchy's sleep-stats hook after every suspend (tmpfs, so it is
+  // gone after a reboot). Nothing to read without the hook.
+  readonly property string sleepStatsPath: (Quickshell.env("OMARCHY_SLEEP_RUN_DIR") || "/run/omarchy") + "/last-sleep"
+  property string sleepStats: ""
+  readonly property var lastSleep: Model.lastSleep(sleepStats)
   property var historyPending: null
   property var historyQueue: []
   property string historyError: ""
@@ -303,6 +308,13 @@ Panel {
     function onStateChanged() { upowerSettle.restart() }
   }
   Timer { id: upowerSettle; interval: 1000; onTriggered: root.refresh() }
+  FileView {
+    path: root.sleepStatsPath
+    watchChanges: true; printErrors: false; blockLoading: true
+    onLoaded: root.sleepStats = text()
+    onLoadFailed: root.sleepStats = ""
+    onFileChanged: reload()
+  }
   FileView {
     path: root.omarchyUsagePath
     watchChanges: true; printErrors: false; blockLoading: true
@@ -565,6 +577,24 @@ Panel {
               label: root.battery.state === 2 ? strings.t("Time left") : Model.stopLabel(root.battery, strings)
               value: Model.duration(root.battery.state === 2 ? root.battery.timeToEmpty : Model.timeToStop(root.battery), strings)
             }
+          }
+        }
+        Column {
+          width: parent.width
+          visible: root.lastSleep !== null
+          spacing: Style.space(6)
+          InfoPair {
+            label: strings.t("Last sleep")
+            value: Model.sleepValue(root.lastSleep, strings)
+          }
+          Text { textFormat: Text.PlainText
+            width: parent.width
+            visible: !!root.lastSleep && root.lastSleep.lowS0ix
+            text: !!root.lastSleep && root.lastSleep.s0ix !== null ? strings.t("Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.").arg(Model.percent(root.lastSleep.s0ix, strings)) : ""
+            color: Commons.Color.warning !== undefined ? Commons.Color.warning : Commons.Color.accent
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.caption
+            wrapMode: Text.WordWrap
           }
         }
         PanelSeparator { foreground: root.bar.foreground }

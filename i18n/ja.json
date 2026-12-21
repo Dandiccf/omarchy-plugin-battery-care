@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "1日あたりのバッテリー使用量",
   "SCREEN ON · %1 · BATTERY USED %2": "画面オン · %1 · バッテリー使用量 %2",
   " · Screen on (24 h): %1": " · 画面オン (24 時間): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "1 時間ごとの画面オン時間とバッテリー使用量は Omarchy のバッテリーサービスから取得しています。"
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "1 時間ごとの画面オン時間とバッテリー使用量は Omarchy のバッテリーサービスから取得しています。",
+  "Last sleep": "前回のスリープ",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "浅いスリープ: ディープスリープは %1 のみです。スリープ中のバッテリー消費が増えます。デバイスやアプリがスリープを妨げていることがよくあります。"
 }

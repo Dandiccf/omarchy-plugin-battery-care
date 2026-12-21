@@ -123,3 +123,23 @@ console.log('7 plugged-in presentation regression assertions passed')
   assert.equal(m.profileName(undefined, enums), 'balanced')
   console.log('power profile name assertions passed')
 }
+
+{
+  const rec = (o) => Object.entries(o).map(([k, v]) => k + '\t' + v).join('\n') + '\n'
+  const base = { timestamp: 1797848477, mode: 's2idle', duration_s: 25920, ac_plugged: 0, delta_pct: 3.1, delta_wh: 1.8, drain_pct_hr: 0.4, drain_w: 0.3, s0ix_pct: 93 }
+  const s = m.lastSleep(rec(base))
+  assert.equal(s.seconds, 25920)
+  assert.equal(s.used, 3.1)
+  assert.equal(s.lowS0ix, false)
+  assert.equal(m.sleepValue(s), '7h 12m · −3.1% · 0.4%/h')
+  assert.equal(m.lastSleep(rec({ ...base, s0ix_pct: 42 })).lowS0ix, true, 'below 80% is shallow')
+  assert.equal(m.lastSleep(rec({ ...base, s0ix_pct: '' })).s0ix, null, 'no S0ix reading')
+  assert.equal(m.lastSleep(rec({ ...base, mode: 'deep', s0ix_pct: 0 })).lowS0ix, false, 'S0ix only applies to s2idle')
+  assert.equal(m.lastSleep(rec({ ...base, ac_plugged: 1 })), null, 'plugged in: drain not measurable')
+  assert.equal(m.lastSleep(rec({ ...base, duration_s: 120 })), null, 'shorter than 5 minutes')
+  assert.equal(m.lastSleep(''), null)
+  assert.equal(m.lastSleep('garbage'), null)
+  assert.equal(m.sleepValue(m.lastSleep(rec({ ...base, drain_pct_hr: '', drain_w: '' }))), '7h 12m · −3.1%')
+  assert.equal(m.sleepValue(null), '')
+  console.log('last sleep assertions passed')
+}

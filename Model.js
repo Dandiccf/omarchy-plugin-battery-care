@@ -140,6 +140,36 @@ function parseProfiles(raw) {
   })
   return { profiles: profiles, activeProfile: active }
 }
+// The last suspend as Omarchy's sleep-stats hook records it in
+// /run/omarchy/last-sleep (tab-separated key/value lines). Like Omarchy's own
+// power panel, only a sleep on battery of at least 5 minutes counts: on
+// external power the drain is not measurable. S0ix is the share of an s2idle
+// suspend spent in the hardware's deepest sleep; below 80% the battery drains
+// noticeably faster while the lid is closed.
+function lastSleep(raw) {
+  var info = {}
+  String(raw || "").split("\n").forEach(function(line) {
+    var i = line.indexOf("\t")
+    if (i > 0) info[line.substring(0, i)] = line.substring(i + 1).trim()
+  })
+  function num(key) {
+    if (!/^-?\d+(\.\d+)?$/.test(info[key] || "")) return null
+    return Number(info[key])
+  }
+  var seconds = num("duration_s")
+  if (info.ac_plugged !== "0" || seconds === null || seconds < 300) return null
+  var s0ix = info.mode === "s2idle" ? num("s0ix_pct") : null
+  return { at: num("timestamp"), seconds: seconds, mode: info.mode || "", used: num("delta_pct"),
+           perHour: num("drain_pct_hr"), watts: num("drain_w"), s0ix: s0ix, lowS0ix: s0ix !== null && s0ix < 80 }
+}
+function sleepValue(s, i18n) {
+  if (!s) return ""
+  function n(v) { return i18n ? i18n.formatNumber(v, 1) : v.toFixed(1) }
+  var parts = [duration(s.seconds, i18n)]
+  if (s.used !== null) parts.push("−" + n(s.used) + "%")
+  if (s.perHour !== null) parts.push(n(s.perHour) + "%/h")
+  return parts.join(" · ")
+}
 // power-profiles-daemon's active profile from Quickshell's PowerProfile enum,
 // passed in as {PowerSaver, Performance} so this stays testable outside QML.
 function profileName(profile, enums) {
@@ -148,4 +178,4 @@ function profileName(profile, enums) {
   if (profile === e.Performance) return "performance"
   return "balanced"
 }
-if (typeof module !== "undefined") module.exports = { netFlow, laptopValue, chargerValue, timeToStop, stopLabel, trackEnergy, draining, flowLabel, flowValue, duration, percent, limitLabel, protectionAction, fullChargeActive, fullChargeAction, nextControl, holding, status, explanation, batteryIcon, profileIcon, parseProfiles, profileName }
+if (typeof module !== "undefined") module.exports = { netFlow, laptopValue, chargerValue, timeToStop, stopLabel, trackEnergy, draining, flowLabel, flowValue, duration, percent, limitLabel, protectionAction, fullChargeActive, fullChargeAction, nextControl, holding, status, explanation, batteryIcon, profileIcon, parseProfiles, profileName, lastSleep, sleepValue }

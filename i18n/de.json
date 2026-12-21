@@ -152,5 +152,7 @@
   "BATTERY ENERGY USED PER DAY": "AKKUENERGIE PRO TAG",
   "SCREEN ON · %1 · BATTERY USED %2": "BILDSCHIRM AN · %1 · AKKU VERBRAUCHT %2",
   " · Screen on (24 h): %1": " · Bildschirm an (24 h): %1",
-  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Bildschirmzeit und Akkuverbrauch pro Stunde stammen vom Akkudienst von Omarchy."
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Bildschirmzeit und Akkuverbrauch pro Stunde stammen vom Akkudienst von Omarchy.",
+  "Last sleep": "Letzter Schlaf",
+  "Shallow sleep: only %1 in deep sleep. The battery drains faster while the laptop sleeps. Often a device or app keeps it awake.": "Flacher Schlaf: nur %1 im Tiefschlaf. Im Ruhezustand entlädt sich der Akku schneller. Oft hält ein Gerät oder eine App den Laptop wach."
 }

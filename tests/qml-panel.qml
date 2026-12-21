@@ -71,6 +71,10 @@ ShellRoot {
           check(panel.history.screen.known && panel.history.screen.screen === 1200 && panel.history.screen.used === 3, "Omarchy screen-on time reaches the history view")
           panel.omarchyUsage = ""
           check(!panel.history.screen.known, "missing Omarchy usage hides screen-on time")
+          panel.sleepStats = "mode\ts2idle\nduration_s\t3600\nac_plugged\t0\ndelta_pct\t2.0\ndrain_pct_hr\t2.0\ns0ix_pct\t40\n"
+          check(panel.lastSleep !== null && panel.lastSleep.lowS0ix, "shallow last sleep is flagged")
+          panel.sleepStats = ""
+          check(panel.lastSleep === null, "no sleep record hides last sleep")
           panel.receive('{"error":"status failed"}', false)
           check(!panel.statusValid && panel.enabledControls.length === 1 && panel.enabledControls[0] === panel.historyIndex, "stale controls must disable; history stays available")
           panel.receive('{"error":"action failed"}', true)
