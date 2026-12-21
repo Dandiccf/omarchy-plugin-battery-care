@@ -67,6 +67,10 @@ ShellRoot {
           check(panel.historyBuckets.length === 1 && panel.historyError === "", "history loads")
           panel.receiveHistory('{"error":"unsafe file"}')
           check(panel.historyError === "unsafe file" && panel.historyBuckets.length === 1, "history errors keep the last data")
+          panel.omarchyUsage = JSON.stringify({[Math.floor(Date.now() / 3600000) * 3600]: {screen: 1200, plugged: 0, used: 3, level: 50}})
+          check(panel.history.screen.known && panel.history.screen.screen === 1200 && panel.history.screen.used === 3, "Omarchy screen-on time reaches the history view")
+          panel.omarchyUsage = ""
+          check(!panel.history.screen.known, "missing Omarchy usage hides screen-on time")
           panel.receive('{"error":"status failed"}', false)
           check(!panel.statusValid && panel.enabledControls.length === 1 && panel.enabledControls[0] === panel.historyIndex, "stale controls must disable; history stays available")
           panel.receive('{"error":"action failed"}', true)

@@ -149,5 +149,8 @@
   "APPS ON BATTERY · 24 HOURS": "APPS SUR BATTERIE · 24 HEURES",
   "APPS ON BATTERY · 10 DAYS": "APPS SUR BATTERIE · 10 JOURS",
   "POWER USE ON BATTERY": "CONSOMMATION SUR BATTERIE",
-  "BATTERY ENERGY USED PER DAY": "ÉNERGIE DE LA BATTERIE PAR JOUR"
+  "BATTERY ENERGY USED PER DAY": "ÉNERGIE DE LA BATTERIE PAR JOUR",
+  "SCREEN ON · %1 · BATTERY USED %2": "ÉCRAN ALLUMÉ · %1 · BATTERIE UTILISÉE %2",
+  " · Screen on (24 h): %1": " · Écran allumé (24 h) : %1",
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Le temps d’écran allumé et la batterie utilisée par heure proviennent du service batterie d’Omarchy."
 }

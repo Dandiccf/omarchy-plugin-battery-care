@@ -149,5 +149,8 @@
   "APPS ON BATTERY · 24 HOURS": "배터리 사용 중 앱 · 24시간",
   "APPS ON BATTERY · 10 DAYS": "배터리 사용 중 앱 · 10일",
   "POWER USE ON BATTERY": "배터리 사용 시 소비 전력",
-  "BATTERY ENERGY USED PER DAY": "일별 배터리 에너지 사용량"
+  "BATTERY ENERGY USED PER DAY": "일별 배터리 에너지 사용량",
+  "SCREEN ON · %1 · BATTERY USED %2": "화면 켜짐 · %1 · 배터리 사용 %2",
+  " · Screen on (24 h): %1": " · 화면 켜짐 (24시간): %1",
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "시간별 화면 켜짐 시간과 배터리 사용량은 Omarchy 배터리 서비스에서 가져옵니다."
 }

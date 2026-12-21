@@ -114,3 +114,12 @@ console.log('7 plugged-in presentation regression assertions passed')
   assert.equal(m.flowLabel(d, true), 'From battery')
   console.log('charger and laptop power assertions passed')
 }
+
+{
+  const enums = { PowerSaver: 0, Balanced: 1, Performance: 2 }
+  assert.equal(m.profileName(0, enums), 'power-saver')
+  assert.equal(m.profileName(1, enums), 'balanced')
+  assert.equal(m.profileName(2, enums), 'performance')
+  assert.equal(m.profileName(undefined, enums), 'balanced')
+  console.log('power profile name assertions passed')
+}

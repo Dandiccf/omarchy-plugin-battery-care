@@ -32,6 +32,7 @@ Panel {
   property bool cursorActive: false
   property alias idleAutomationEnabled: idleController.enabled
   property alias screenSettings: screenSettings
+  property alias history: historyView
   readonly property var battery: batteries.find(function(b) { return b.key === root.selectedKey }) || batteries[0] || ({})
   readonly property bool batteryPresent: batteries.length > 0
   readonly property bool busy: actionProc.running
@@ -65,6 +66,11 @@ Panel {
   property real modelSavedAt: 0
   readonly property bool historyRecording: setting("historyEnabled", true) === true
   property var historyBuckets: []
+  // Screen-on time and battery used per hour, from Omarchy's own battery
+  // service (4.6+). Third-party plugins cannot reach that service, so read the
+  // file it saves on every screen, power-source and hour change.
+  readonly property string omarchyUsagePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/battery/usage.json"
+  property string omarchyUsage: ""
   property var historyPending: null
   property var historyQueue: []
   property string historyError: ""
@@ -96,8 +102,16 @@ Panel {
       batteryProc.epoch = statusEpoch
       batteryProc.running = true
     }
-    if (opened && !profilesProc.running) profilesProc.running = true
+    if (opened && !profiles.length && !profilesProc.running) profilesProc.running = true
     if (!energyProc.running) energyProc.running = true
+  }
+  // power-profiles-daemon announces changes, so the active profile follows them
+  // at once without polling powerprofilesctl (a Python script) every few seconds.
+  // Quickshell attaches that listener only if the daemon was up when the shell
+  // started, so the profile list is still read on open and after each change.
+  function readProfiles() { if (!profilesProc.running) profilesProc.running = true }
+  function syncProfile() {
+    if (!profileProc.running) activeProfile = Model.profileName(PowerProfiles.profile, {PowerSaver: PowerProfile.PowerSaver, Performance: PowerProfile.Performance})
   }
   function receiveEnergy(raw) {
     try {
@@ -191,6 +205,7 @@ Panel {
   function setProfile(profile) {
     if (!statusValid || profileProc.running) return
     profileError = ""
+    activeProfile = profile
     profileProc.command = ["omarchy-powerprofiles-set", batteryPower ? "battery" : "ac", profile]
     profileProc.running = true
   }
@@ -235,7 +250,7 @@ Panel {
   }
   Component.onCompleted: { refresh(); runHistory(["--history"]) }
   onOpenedChanged: {
-    if (opened) { refresh(); cursorActive = false; cursorIndex = 0; scroll.contentY = 0 }
+    if (opened) { readProfiles(); refresh(); cursorActive = false; cursorIndex = 0; scroll.contentY = 0 }
     else { screenSettings.cancel(true); historyView.close() }
   }
   onSelectedKeyChanged: cursorActive = false
@@ -277,6 +292,24 @@ Panel {
       else root.refresh()
     }
   }
+  Connections {
+    target: PowerProfiles
+    function onProfileChanged() { root.syncProfile() }
+  }
+  // The bar's percentage and icon follow UPower at once instead of the 30-second poll.
+  Connections {
+    target: UPower.displayDevice
+    function onPercentageChanged() { upowerSettle.restart() }
+    function onStateChanged() { upowerSettle.restart() }
+  }
+  Timer { id: upowerSettle; interval: 1000; onTriggered: root.refresh() }
+  FileView {
+    path: root.omarchyUsagePath
+    watchChanges: true; printErrors: false; blockLoading: true
+    onLoaded: root.omarchyUsage = text()
+    onLoadFailed: root.omarchyUsage = ""
+    onFileChanged: reload()
+  }
   Process {
     id: reconcileProc
     command: ["/usr/bin/python3", root.helper, "reconcile", "--unplugged"]
@@ -305,6 +338,7 @@ Panel {
     id: profileProc
     onExited: function(exitCode) {
       if (exitCode !== 0 && !root.profileError) root.profileError = "Could not change power profile."
+      root.readProfiles()
       root.refresh()
     }
     stderr: StdioCollector { waitForEnd: true; onStreamFinished: root.profileError = text.trim() }
@@ -635,6 +669,7 @@ Panel {
           fontFamily: root.bar.fontFamily
           recording: root.historyRecording
           buckets: Energy.withPending(root.historyBuckets, root.historyPending)
+          usage: root.omarchyUsage
           error: root.historyError
           onOpened: { now = Date.now() / 1000; root.runHistory(["--history"]) }
           onRecordingToggled: root.toggleHistoryRecording()

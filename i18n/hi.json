@@ -149,5 +149,8 @@
   "APPS ON BATTERY · 24 HOURS": "बैटरी पर ऐप · 24 घंटे",
   "APPS ON BATTERY · 10 DAYS": "बैटरी पर ऐप · 10 दिन",
   "POWER USE ON BATTERY": "बैटरी पर बिजली उपयोग",
-  "BATTERY ENERGY USED PER DAY": "प्रतिदिन बैटरी ऊर्जा उपयोग"
+  "BATTERY ENERGY USED PER DAY": "प्रतिदिन बैटरी ऊर्जा उपयोग",
+  "SCREEN ON · %1 · BATTERY USED %2": "स्क्रीन चालू · %1 · बैटरी उपयोग %2",
+  " · Screen on (24 h): %1": " · स्क्रीन चालू (24 घंटे): %1",
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "प्रति घंटे स्क्रीन चालू समय और बैटरी उपयोग Omarchy की बैटरी सेवा से आते हैं।"
 }

@@ -140,3 +140,25 @@ console.log('energy model tests passed')
   assert.equal(e.withPending(buckets, null), buckets)
   console.log('history tests passed')
 }
+
+{
+  // Omarchy's hourly usage tallies: last 24 hours, oldest first, with totals.
+  const H = 1797843600
+  const raw = JSON.stringify({ [H - 25 * 3600]: { screen: 900, plugged: 0, used: 5, level: 70 },
+    [H - 3600]: { screen: 1800, plugged: 3600, used: 0, level: 78 },
+    [H]: { screen: 99999, plugged: 10, used: 2.5, level: 76 } })
+  const t = e.screenTime(raw, H + 1200)
+  assert.equal(t.known, true)
+  assert.equal(t.columns.length, 24)
+  assert.equal(t.columns[23].start, H)
+  assert.equal(t.columns[23].screen, 3600, 'an hour holds at most 3600 seconds')
+  assert.equal(t.columns[22].plugged, 3600)
+  assert.equal(t.columns[0].measured, false)
+  assert.equal(t.screen, 5400, 'hours older than 24 hours are left out')
+  assert.equal(t.used, 2.5)
+  assert.equal(e.screenTime('', H).known, false, 'no file')
+  assert.equal(e.screenTime('not json', H).known, false, 'broken file')
+  assert.equal(e.screenTime('[1,2]', H).screen, 0)
+  assert.equal(e.screenTime({ [H]: { screen: -5, used: 'x' } }, H).screen, 0, 'invalid values ignored')
+  console.log('screen time tests passed')
+}

@@ -140,4 +140,12 @@ function parseProfiles(raw) {
   })
   return { profiles: profiles, activeProfile: active }
 }
-if (typeof module !== "undefined") module.exports = { netFlow, laptopValue, chargerValue, timeToStop, stopLabel, trackEnergy, draining, flowLabel, flowValue, duration, percent, limitLabel, protectionAction, fullChargeActive, fullChargeAction, nextControl, holding, status, explanation, batteryIcon, profileIcon, parseProfiles }
+// power-profiles-daemon's active profile from Quickshell's PowerProfile enum,
+// passed in as {PowerSaver, Performance} so this stays testable outside QML.
+function profileName(profile, enums) {
+  var e = enums || {}
+  if (profile === e.PowerSaver) return "power-saver"
+  if (profile === e.Performance) return "performance"
+  return "balanced"
+}
+if (typeof module !== "undefined") module.exports = { netFlow, laptopValue, chargerValue, timeToStop, stopLabel, trackEnergy, draining, flowLabel, flowValue, duration, percent, limitLabel, protectionAction, fullChargeActive, fullChargeAction, nextControl, holding, status, explanation, batteryIcon, profileIcon, parseProfiles, profileName }

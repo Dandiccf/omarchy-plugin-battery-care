@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons
 import "Care" as Care
 import "Care/Model.js" as Model
@@ -7,6 +8,13 @@ import "Care/Model.js" as Model
 ShellRoot {
   Care.CareTranslations { id: strings }
   Care.TimeoutEditor { id: editor }
+  // Omarchy 4.6 reads the language from a file (OMARCHY_LANGUAGE_FILE in tests)
+  // instead of offering I18n.setLanguage().
+  FileView { id: languageFile; path: Quickshell.env("OMARCHY_LANGUAGE_FILE"); atomicWrites: true; printErrors: false }
+  function setLanguage(code) {
+    if (typeof I18n.setLanguage === "function") I18n.setLanguage(code)
+    else languageFile.setText(code + "\n")
+  }
   property string status: Model.status({key: "BAT0", state: 2}, true, strings)
   property string label: editor.label(0)
   Timer {
@@ -24,7 +32,7 @@ ShellRoot {
     ]
     function nextLanguage() {
       attempts = 0
-      I18n.setLanguage(cases[languageIndex][0])
+      setLanguage(cases[languageIndex][0])
     }
     interval: 100; running: true; repeat: true
     onTriggered: {
@@ -33,19 +41,19 @@ ShellRoot {
         if (++attempts > 60) throw new Error("translation switch timed out")
         if (phase === 0) {
           check(strings.nativeAvailable, "modern Omarchy translation backend")
-          I18n.setLanguage("de"); phase++; return
+          setLanguage("de"); phase++; return
         }
         if (phase === 1) {
           if (status !== "Akkubetrieb" || label !== "Sofort") return
           check(strings.t("Charge fully once") === "Einmal vollständig laden", "German charge action")
           check(Model.limitLabel({end: 80}, strings) === "80 % Ladegrenze", "German limit placeholder")
           check(Model.explanation({key:"BAT0", supported:true, enabled:true, end:80, start:75}, true, strings).indexOf("75 %") >= 0, "German resume placeholder")
-          I18n.language = "de-AT"; phase++; return
+          setLanguage("de-AT"); phase++; return
         }
         if (phase === 2) {
           if (status !== "Akkubetrieb") return
           check(strings.t("Cancel") === "Abbrechen", "regional German fallback")
-          I18n.setLanguage("is"); phase++; return
+          setLanguage("is"); phase++; return
         }
         if (phase === 3) {
           if (status !== "On battery" || label !== "Immediately") return

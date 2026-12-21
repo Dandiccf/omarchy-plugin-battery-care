@@ -1,5 +1,13 @@
 # Release notes and future improvements
 
+## Added in 0.7.0
+
+- **Screen-on time** in Battery history: hours with the screen on over the last 24 hours, per hour and in total, plus the battery percent used, read from the hourly tallies Omarchy 4.6's own battery service keeps in `~/.local/state/omarchy/battery/usage.json`. Hidden on older Omarchy versions without that file.
+- **Power profile follows changes at once:** the panel listens to power-profiles-daemon's change signal, so a profile switched from the keyboard, the CLI, or the plugged-in/battery switch shows immediately. The profile list is read when the panel opens and after a change, no longer every 5 seconds, which also avoids repeatedly starting `powerprofilesctl` (a Python script).
+- **Bar indicator follows UPower at once:** the percentage and icon update on UPower's level and state changes instead of waiting for the 30-second poll.
+- A chosen profile is highlighted immediately and reconciled if the change fails.
+- The language test now drives Omarchy 4.6's file-based language selection (`OMARCHY_LANGUAGE_FILE`), as `I18n.setLanguage()` no longer exists.
+
 ## Fixed in 0.6.1
 
 - **No false charger warnings:** a single coarse firmware energy step (10 mWh on ThinkPads) read as 1.2 W of drain over 30 seconds, so a working charger was reported as too weak while charging was paused at the limit. The warning now requires more than 1 W of loss over at least 3 minutes, or a discharging state reported by the firmware.

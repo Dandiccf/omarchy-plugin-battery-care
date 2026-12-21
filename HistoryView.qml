@@ -18,6 +18,8 @@ Column {
   property bool expanded: false
   property bool recording: true
   property var buckets: []
+  property string usage: ""
+  readonly property var screen: Energy.screenTime(usage, now)
   property real now: Date.now() / 1000
   property string error: ""
   property bool week: false
@@ -68,6 +70,7 @@ Column {
     text: root.error ? strings.t("History is unavailable. %1").arg(root.error)
       : !root.recording ? strings.t("Recording is off.")
       : strings.t("Today on battery: %1 · %2 Wh").arg(root.duration(root.today.battery)).arg(strings.formatNumber(root.today.wh, 1))
+        + (root.screen.known ? strings.t(" · Screen on (24 h): %1").arg(root.duration(root.screen.screen)) : "")
     color: root.error ? Commons.Color.accent : root.foreground
     opacity: root.error ? 1 : 0.7
     font.family: root.fontFamily
@@ -102,6 +105,20 @@ Column {
         Legend { text: strings.t("On battery"); swatch: root.foreground }
         Legend { text: strings.t("Plugged in"); swatch: Commons.Color.accent }
       }
+      Label {
+        visible: root.screen.known
+        text: strings.t("SCREEN ON · %1 · BATTERY USED %2").arg(root.duration(root.screen.screen)).arg(strings.formatNumber(Math.round(root.screen.used)) + "%")
+        opacity: 0.7
+      }
+      Chart {
+        visible: root.screen.known
+        height: Style.space(28)
+        model: root.screen.columns
+        maximum: 3600
+        value: function(h) { return h.measured ? h.screen : null }
+        highlight: function(h) { return false }
+      }
+      Axis { visible: root.screen.known; labels: [root.clock(root.screen.columns[0].start), root.clock(root.screen.columns[12].start), strings.t("Now")] }
       Label { text: root.hasWatts ? strings.t("POWER USE ON BATTERY · up to %1 W").arg(strings.formatNumber(root.maxWatts, 1)) : strings.t("POWER USE ON BATTERY"); opacity: 0.7 }
       Chart {
         model: root.slots
@@ -210,6 +227,7 @@ Column {
     }
     Label {
       text: strings.t("App shares are CPU and GPU time on battery. Gaps mean the laptop was asleep, off, or the shell was not running.")
+        + (root.screen.known ? " " + strings.t("Screen-on time and battery used per hour come from Omarchy's battery service.") : "")
       opacity: 0.55
     }
   }

@@ -257,4 +257,30 @@ function topApps(buckets, since, limit) {
   return items.slice(0, limit || 8)
 }
 
-if (typeof module !== "undefined") module.exports = { WINDOW, SIGNIFICANT, LIMIT, MIN_WEIGHT, BUCKET, empty, record, usage, activePower, validModel, learn, fit, groups, activity, laptopPower, bucketStart, accumulate, finish, withPending, daySlots, weekDays, topApps }
+// Omarchy's battery service (4.6+) keeps hourly tallies in
+// ~/.local/state/omarchy/battery/usage.json: seconds with the screen on and on
+// external power, battery percent used, and the last level, keyed by the hour's
+// start in epoch seconds. Returns the last 24 hours, oldest first, with totals;
+// known is false when there is no usable file (older Omarchy, or no data yet).
+function screenTime(raw, now) {
+  var hours = {}
+  try {
+    var parsed = typeof raw === "string" ? JSON.parse(raw || "{}") : raw
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) hours = parsed
+  } catch (e) {}
+  function seconds(v) { return typeof v === "number" && isFinite(v) && v > 0 ? Math.min(3600, v) : 0 }
+  var current = Math.floor(now) - Math.floor(now) % 3600
+  var columns = [], screen = 0, used = 0, known = false
+  for (var i = 23; i >= 0; --i) {
+    var start = current - i * 3600, hour = hours[String(start)]
+    var valid = !!hour && typeof hour === "object"
+    if (valid) known = true
+    var on = valid ? seconds(hour.screen) : 0
+    columns.push({ start: start, screen: on, plugged: valid ? seconds(hour.plugged) : 0, measured: valid })
+    screen += on
+    if (valid && typeof hour.used === "number" && isFinite(hour.used) && hour.used > 0) used += hour.used
+  }
+  return { columns: columns, screen: screen, used: used, known: known }
+}
+
+if (typeof module !== "undefined") module.exports = { WINDOW, SIGNIFICANT, LIMIT, MIN_WEIGHT, BUCKET, empty, record, usage, activePower, validModel, learn, fit, groups, activity, laptopPower, bucketStart, accumulate, finish, withPending, daySlots, weekDays, topApps, screenTime }

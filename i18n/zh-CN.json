@@ -149,5 +149,8 @@
   "APPS ON BATTERY · 24 HOURS": "电池供电时的应用 · 24 小时",
   "APPS ON BATTERY · 10 DAYS": "电池供电时的应用 · 10 天",
   "POWER USE ON BATTERY": "电池供电时功耗",
-  "BATTERY ENERGY USED PER DAY": "每日电池能耗"
+  "BATTERY ENERGY USED PER DAY": "每日电池能耗",
+  "SCREEN ON · %1 · BATTERY USED %2": "屏幕开启 · %1 · 已用电量 %2",
+  " · Screen on (24 h): %1": " · 屏幕开启（24 小时）：%1",
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "每小时的屏幕开启时间和电量消耗来自 Omarchy 的电池服务。"
 }

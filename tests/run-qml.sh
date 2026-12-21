@@ -22,7 +22,7 @@ if [[ ! -f "$shell_source/Commons/Translations.qml" ]]; then
   translation_test=locale
 fi
 for test in buttons panel screen idle-controller timeout-menu "$translation_test"; do
-  LC_ALL=de_AT.UTF-8 LC_MESSAGES=fr_FR.UTF-8 LANG=es_ES.UTF-8 XDG_CONFIG_HOME="$fixture_dir/config" XDG_STATE_HOME="$fixture_dir/statehome" BATTERY_CARE_IDLE_TEST_STATE="$fixture_dir/idle-runtime.json" BATTERY_CARE_TEST_STATE="$fixture_dir/state" QT_QPA_PLATFORM=wayland timeout 15 qs -p "$fixture_dir/$test.qml" --no-color >"$fixture_dir/$test.log" 2>&1 || {
+  OMARCHY_LANGUAGE_FILE="$fixture_dir/language" LC_ALL=de_AT.UTF-8 LC_MESSAGES=fr_FR.UTF-8 LANG=es_ES.UTF-8 XDG_CONFIG_HOME="$fixture_dir/config" XDG_STATE_HOME="$fixture_dir/statehome" BATTERY_CARE_IDLE_TEST_STATE="$fixture_dir/idle-runtime.json" BATTERY_CARE_TEST_STATE="$fixture_dir/state" QT_QPA_PLATFORM=wayland timeout 15 qs -p "$fixture_dir/$test.qml" --no-color >"$fixture_dir/$test.log" 2>&1 || {
     cat "$fixture_dir/$test.log"; exit 1;
   }
   if rg -q 'FAIL:|TypeError|ReferenceError|Failed to load configuration' "$fixture_dir/$test.log" || ! rg -q 'PASS:' "$fixture_dir/$test.log"; then

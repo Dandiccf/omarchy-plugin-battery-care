@@ -149,5 +149,8 @@
   "APPS ON BATTERY · 24 HOURS": "ПРИЛОЖЕНИЯ ОТ БАТАРЕИ · 24 ЧАСА",
   "APPS ON BATTERY · 10 DAYS": "ПРИЛОЖЕНИЯ ОТ БАТАРЕИ · 10 ДНЕЙ",
   "POWER USE ON BATTERY": "ПОТРЕБЛЕНИЕ ОТ БАТАРЕИ",
-  "BATTERY ENERGY USED PER DAY": "ЭНЕРГИЯ БАТАРЕИ ЗА ДЕНЬ"
+  "BATTERY ENERGY USED PER DAY": "ЭНЕРГИЯ БАТАРЕИ ЗА ДЕНЬ",
+  "SCREEN ON · %1 · BATTERY USED %2": "ЭКРАН ВКЛЮЧЁН · %1 · ИЗРАСХОДОВАНО %2",
+  " · Screen on (24 h): %1": " · Экран включён (24 ч): %1",
+  "Screen-on time and battery used per hour come from Omarchy's battery service.": "Время работы экрана и расход батареи по часам берутся из службы батареи Omarchy."
 }
