@@ -1,5 +1,9 @@
 # Release notes and future improvements
 
+## Fixed in 0.8.1
+
+- The README no longer recommends copying Omarchy's sleep-stats hook into `/usr/lib/systemd/system-sleep/`. The fix for the missing hook is already merged in omarchy-pkgs (#5052), and a copy the package does not own makes that `omarchy-settings` update fail with a file conflict. The README explains how to remove such a copy.
+
 ## Added in 0.8.0
 
 - **Last sleep:** duration of the last suspend on battery, the battery percent it used, and the drain per hour, read from the record Omarchy's sleep-stats hook writes to `/run/omarchy/last-sleep`. Like Omarchy's own panel, only suspends on battery of at least 5 minutes are shown.

@@ -10,7 +10,7 @@ A replacement for Omarchy’s Power widget: charge protection, a temporary full-
 - **Useful telemetry:** health, cycle count, full capacity, charge/discharge power, runtime, and battery model. The charge bar marks the real active cap.
 - **Using significant energy:** like the macOS battery menu, lists the apps and services with the highest recent CPU and GPU activity, grouped by the systemd scope each app runs in (browser helpers count toward the browser). After 5 minutes on battery, each entry also shows an estimated wattage. Unprivileged, nothing is stored; see [Energy use](#energy-use).
 - **Battery history:** like macOS Settings → Battery, the last 24 hours (battery level and power use per 15 minutes, plugged-in periods highlighted, screen-on time per hour) or 10 days (battery energy per day), with the apps that used the most energy on battery. Stored only on this device; recording can be switched off and the history cleared.
-- **Last sleep:** how long the last suspend on battery lasted, how much battery it used, and the drain per hour, with a warning when the laptop slept only shallowly. Needs Omarchy's sleep-stats hook; see [Last sleep](#last-sleep).
+- **Last sleep:** how long the last suspend on battery lasted, how much battery it used, and the drain per hour, with a warning when the laptop slept only shallowly. Needs Omarchy's sleep-stats hook, which arrives with the next `omarchy-settings` update; see [Last sleep](#last-sleep).
 - **Charger warnings:** if a connected charger cannot keep up (too weak, loose cable, wrong port), the panel says **Plugged in · battery draining** and a desktop notification appears, even with the panel closed.
 - **Power profiles:** retains Omarchy’s separately remembered plugged-in and battery profiles, and follows profile changes made elsewhere immediately.
 - **Screen & lock:** shared or separate battery/plugged-in screensaver and lock timeouts, presets and custom minutes/seconds, Apply/Cancel, and a Stay Awake indicator. Existing settings are inherited until you apply a change.
@@ -97,10 +97,10 @@ On Omarchy 4.6 and later, the 24-hour view also shows **Screen on**: the time wi
 
 After a suspend on battery of at least 5 minutes, the panel shows **Last sleep**: its duration, the battery percent used, and the drain per hour. When an `s2idle` suspend spent less than 80% of the time in the hardware's deepest sleep state (S0ix), a **Shallow sleep** warning appears: something (often a USB device, Bluetooth, or an app holding a wake lock) kept the laptop from sleeping deeply, and the battery drains much faster with the lid closed. Suspends on external power are not shown, because their drain cannot be measured.
 
-The values come from Omarchy's sleep-stats hook, which records battery energy and S0ix residency around every suspend in `/run/omarchy/last-sleep` (cleared at reboot). Battery Care only reads that file. Omarchy 4.6.1 ships the hook in `/usr/share/omarchy/default/systemd/system-sleep/omarchy-sleep-stats` but does not install it on every machine. If **Last sleep** never appears, install it once:
+The values come from Omarchy's sleep-stats hook, which records battery energy and S0ix residency around every suspend in `/run/omarchy/last-sleep` (cleared at reboot). Battery Care only reads that file. The `omarchy-settings` 4.6.1-1 package left the hook out ([omacom/omarchy-pkgs#5052](https://github.com/omacom/omarchy-pkgs/pull/5052) adds it), so **Last sleep** stays hidden until the next `omarchy-settings` update installs `/usr/lib/systemd/system-sleep/omarchy-sleep-stats`. Do not copy the hook there yourself: a file the package does not own makes that update fail with a file conflict. If you already did, remove it before updating:
 
 ```sh
-sudo install -Dm755 /usr/share/omarchy/default/systemd/system-sleep/omarchy-sleep-stats /usr/lib/systemd/system-sleep/omarchy-sleep-stats
+sudo rm /usr/lib/systemd/system-sleep/omarchy-sleep-stats
 ```
 
 ## Screen & lock
