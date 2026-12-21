@@ -271,3 +271,52 @@ class FileSafetyTests(BatteryFixture):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ChargerNotificationTests(BatteryFixture):
+    def setUp(self):
+        super().setUp()
+        self.base = b.STATE
+        self.state_dir = self.base / 'state'
+        self.state_dir.mkdir(mode=0o700)
+        state = patch.object(b, 'STATE', self.state_dir)
+        state.start()
+        self.addCleanup(state.stop)
+        self.victim = self.base / 'unrelated'
+        self.victim.write_text('keep me\n')
+        sent = patch.object(b.subprocess, 'run')
+        self.run = sent.start()
+        self.addCleanup(sent.stop)
+
+    def test_notifies_once_per_interval(self):
+        self.assertTrue(b.notify_charger('T', 'B', now=1000))
+        self.assertFalse(b.notify_charger('T', 'B', now=1000 + b.NOTIFY_INTERVAL - 1))
+        self.assertTrue(b.notify_charger('T', 'B', now=1000 + b.NOTIFY_INTERVAL))
+        self.assertEqual(self.run.call_count, 2)
+        command = self.run.call_args[0][0]
+        self.assertEqual(command[0], 'notify-send')
+        self.assertEqual(command[-3:], ['--', 'T', 'B'], 'no shell, text after --')
+
+    def test_stamp_symlink_is_refused_and_target_untouched(self):
+        (b.STATE / 'charger-warning.json').symlink_to(self.victim)
+        with self.assertRaises(OSError):
+            b.notify_charger('T', 'B', now=1000)
+        self.assertEqual(self.victim.read_text(), 'keep me\n')
+        self.run.assert_not_called()
+
+    def test_lock_symlink_does_not_truncate_target(self):
+        (b.STATE / 'notify-lock').symlink_to(self.victim)
+        with self.assertRaises(OSError):
+            b.notify_charger('T', 'B', now=1000)
+        self.assertEqual(self.victim.read_text(), 'keep me\n')
+        self.run.assert_not_called()
+
+    def test_corrupt_stamp_is_replaced(self):
+        b.notify_charger('T', 'B', now=1000)
+        path = b.STATE / 'charger-warning.json'
+        path.write_text('not json')
+        self.assertTrue(b.notify_charger('T', 'B', now=1001))
+
+    def test_cli_rejects_text_for_other_actions(self):
+        with patch('sys.argv', ['battery.py', 'status', '--title', 'x']), self.assertRaises(SystemExit):
+            b.main()

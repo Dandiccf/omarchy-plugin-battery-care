@@ -181,7 +181,7 @@ def save_state(state):
 @contextlib.contextmanager
 def locked(name='lock'):
     with safe_directory(STATE, private=True) as directory_fd, contextlib.ExitStack() as stack:
-        if name not in ('lock', 'idle-lock'):
+        if name not in ('lock', 'idle-lock', 'notify-lock'):
             raise ValueError('Unknown Battery Care lock')
         fd = os.open(name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK,
                      0o600, dir_fd=directory_fd)
@@ -197,6 +197,34 @@ def locked(name='lock'):
                     raise RuntimeError('Another battery action is still running. Try again shortly.')
                 time.sleep(0.05)
         yield
+
+
+NOTIFY_INTERVAL = 600
+
+
+def notify_charger(title, body, now=None):
+    """Send the charger warning at most once per NOTIFY_INTERVAL.
+
+    Every bar (one per screen) runs the panel, so they share a stamp in the
+    private state directory, written through the same verified, no-follow
+    helpers as the recovery state. Returns True when a notification was sent.
+    """
+    now = time.time() if now is None else now
+    with locked('notify-lock'):
+        with safe_directory(STATE, private=True) as directory_fd:
+            raw = read_owned(directory_fd, 'charger-warning.json')
+            try:
+                last = float(json.loads(raw).get('sent', 0)) if raw else 0
+            except (ValueError, AttributeError, TypeError):
+                last = 0
+            if 0 <= now - last < NOTIFY_INTERVAL:
+                return False
+            publish_file(directory_fd, 'charger-warning.json',
+                         json.dumps({'sent': now}) + '\n', replace=True)
+    # Normal urgency expires on its own; no shell is involved.
+    subprocess.run(['notify-send', '-u', 'normal', '-a', 'Battery Care', '-i', 'battery-caution',
+                    '--', title, body], check=False, timeout=10)
+    return True
 
 
 def run(*args):
@@ -381,12 +409,24 @@ def snapshot(api, state):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['status', 'protect', 'full', 'off', 'reconcile', 'release'])
+    parser.add_argument('action', choices=['status', 'protect', 'full', 'off', 'reconcile', 'release', 'notify-charger'])
     parser.add_argument('--battery', default='')
     # Sent by the panel on UPower's unplug event: the charger may already be back
     # by the time this runs, but the session ended and must not survive.
     parser.add_argument('--unplugged', action='store_true')
+    parser.add_argument('--title', default='')
+    parser.add_argument('--body', default='')
     args = parser.parse_args()
+    if args.action == 'notify-charger':
+        # Needs no UPower connection and must not wait on the battery lock.
+        try:
+            notify_charger(args.title, args.body)
+        except Exception as error:
+            print(json.dumps({'error': str(error)}))
+            return 1
+        return 0
+    if args.title or args.body:
+        parser.error('--title and --body are only valid with notify-charger')
     if args.unplugged and args.action != 'reconcile':
         parser.error('--unplugged is only valid with reconcile')
     try:

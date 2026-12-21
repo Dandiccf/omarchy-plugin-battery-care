@@ -49,15 +49,11 @@ Panel {
     if (!draining || Date.now() - drainNotifiedAt < 600000) return
     drainNotifiedAt = Date.now()
     var watts = battery.rate > 0 ? battery.rate : Math.abs(battery.drain || 0)
-    // Normal urgency expires on its own; every bar (one per screen) runs this, so a
-    // shared stamp file lets only the first one notify within ten minutes.
-    notifyProc.command = ["sh", "-c",
-      'd="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-battery-care"; mkdir -p "$d" || exit 0; ' +
-      'exec 9>"$d/charger-warning.lock"; flock -n 9 || exit 0; ' +
-      '[ -n "$(find "$d/charger-warning" -mmin -10 2>/dev/null)" ] && exit 0; touch "$d/charger-warning"; ' +
-      'exec notify-send -u normal -a "Battery Care" -i battery-caution "$1" "$2"', "sh",
-      strings.t("Charger is not keeping up"),
-      strings.t("The charger is connected, but the battery is discharging at about %1 W. Check the charger, cable, and port.").arg(strings.formatNumber(watts, 1))]
+    // Every bar (one per screen) runs this; battery.py keeps a verified shared stamp
+    // so only the first one notifies within ten minutes.
+    notifyProc.command = ["/usr/bin/python3", helper, "notify-charger",
+      "--title", strings.t("Charger is not keeping up"),
+      "--body", strings.t("The charger is connected, but the battery is discharging at about %1 W. Check the charger, cable, and port.").arg(strings.formatNumber(watts, 1))]
     notifyProc.running = true
   }
   property string energyError: ""

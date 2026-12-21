@@ -1,5 +1,9 @@
 # Release notes and future improvements
 
+## Fixed in 0.8.2
+
+- **Safer charger warning:** the once-per-10-minutes check no longer runs as a shell snippet that opened `charger-warning.lock` with a truncating, symlink-following redirect and `touch`ed a stamp file. `battery.py notify-charger` now keeps the stamp (`charger-warning.json`) and its lock (`notify-lock`) with the same verified, no-follow, no-clobber helpers as the recovery state, and starts `notify-send` without a shell. Symlinked, hard-linked, or foreign files are refused. The 0.6.1 files `charger-warning` and `charger-warning.lock` are no longer used and can be deleted.
+
 ## Fixed in 0.8.1
 
 - The README no longer recommends copying Omarchy's sleep-stats hook into `/usr/lib/systemd/system-sleep/`. The fix for the missing hook is already merged in omarchy-pkgs (#5052), and a copy the package does not own makes that `omarchy-settings` update fail with a file conflict. The README explains how to remove such a copy.
