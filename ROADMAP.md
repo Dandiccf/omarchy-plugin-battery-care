@@ -1,5 +1,10 @@
 # Release notes and future improvements
 
+## Fixed in 0.6.1
+
+- **No false charger warnings:** a single coarse firmware energy step (10 mWh on ThinkPads) read as 1.2 W of drain over 30 seconds, so a working charger was reported as too weak while charging was paused at the limit. The warning now requires more than 1 W of loss over at least 3 minutes, or a discharging state reported by the firmware.
+- The warning notification uses normal urgency, so it expires instead of staying until dismissed, and only one bar (one runs per screen) sends it, at most once per 10 minutes.
+
 ## Added in 0.6.0
 
 - **Battery history** view (`U`): 24 hours of battery level and power use per 15 minutes with plugged-in periods highlighted, 10 days of battery energy per day, and the apps with the largest share of on-battery activity. Stored privately for 10 days with strict validation. Partial records from a shell restart are merged. Recording can be switched off and the history cleared.

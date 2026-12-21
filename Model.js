@@ -53,8 +53,11 @@ function explanation(b, onBattery, strings) {
 // 0 W. Readings span at least 30 s and at most 5 min; positive means charging.
 var FLOW_MIN = 30000
 var FLOW_MAX = 300000
+// The firmware reports stored energy in coarse steps (10 mWh on ThinkPads): one step
+// over 30 seconds already reads as 1.2 W. A charger warning needs a longer window.
+var DRAIN_MIN = 180000
 function trackEnergy(history, batteries, now) {
-  var next = {}, flows = {}
+  var next = {}, flows = {}, drains = {}
   ;(batteries || []).forEach(function(b) {
     if (!b.key || typeof b.energy !== "number" || !isFinite(b.energy)) return
     var readings = ((history || {})[b.key] || []).filter(function(r) { return r.time < now && now - r.time <= FLOW_MAX })
@@ -63,13 +66,16 @@ function trackEnergy(history, batteries, now) {
     readings.push({ time: now, energy: b.energy })
     next[b.key] = readings
     if (base) flows[b.key] = (b.energy - base.energy) * 3600000 / (now - base.time)
+    var oldest = readings[0]
+    if (now - oldest.time >= DRAIN_MIN) drains[b.key] = (b.energy - oldest.energy) * 3600000 / (now - oldest.time)
   })
-  return { history: next, flows: flows }
+  return { history: next, flows: flows, drains: drains }
 }
-// A charger that cannot cover the load: plugged in, yet the battery loses energy.
+// A charger that cannot cover the load: plugged in, yet the battery loses energy,
+// reported by the firmware or measured over at least DRAIN_MIN.
 function draining(b, onBattery) {
   if (onBattery || !b) return false
-  return (b.state === 2 && b.rate > 1) || (typeof b.flow === "number" && b.flow < -1)
+  return (b.state === 2 && b.rate > 1) || (typeof b.drain === "number" && b.drain < -1)
 }
 function flowLabel(b, onBattery, strings) {
   function t(key) { return strings ? strings.t(key) : key }

@@ -47,8 +47,14 @@ Panel {
   onDrainingChanged: {
     if (!draining || Date.now() - drainNotifiedAt < 600000) return
     drainNotifiedAt = Date.now()
-    var watts = battery.rate > 0 ? battery.rate : Math.abs(battery.flow || 0)
-    notifyProc.command = ["notify-send", "-u", "critical", "-a", "Battery Care", "-i", "battery-caution",
+    var watts = battery.rate > 0 ? battery.rate : Math.abs(battery.drain || 0)
+    // Normal urgency expires on its own; every bar (one per screen) runs this, so a
+    // shared stamp file lets only the first one notify within ten minutes.
+    notifyProc.command = ["sh", "-c",
+      'd="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-battery-care"; mkdir -p "$d" || exit 0; ' +
+      'exec 9>"$d/charger-warning.lock"; flock -n 9 || exit 0; ' +
+      '[ -n "$(find "$d/charger-warning" -mmin -10 2>/dev/null)" ] && exit 0; touch "$d/charger-warning"; ' +
+      'exec notify-send -u normal -a "Battery Care" -i battery-caution "$1" "$2"', "sh",
       strings.t("Charger is not keeping up"),
       strings.t("The charger is connected, but the battery is discharging at about %1 W. Check the charger, cable, and port.").arg(strings.formatNumber(watts, 1))]
     notifyProc.running = true
@@ -131,7 +137,8 @@ Panel {
       // Charger changes start a new net-power measurement.
       var tracked = Model.trackEnergy(data.onBattery === batteryPower ? flowHistory : ({}), data.batteries, Date.now())
       flowHistory = tracked.history
-      batteries = data.batteries.map(function(b) { return Object.assign({}, b, {flow: tracked.flows[b.key] !== undefined ? tracked.flows[b.key] : null}) })
+      batteries = data.batteries.map(function(b) { return Object.assign({}, b, {flow: tracked.flows[b.key] !== undefined ? tracked.flows[b.key] : null,
+        drain: tracked.drains[b.key] !== undefined ? tracked.drains[b.key] : null}) })
       batteryPower = data.onBattery
       stateError = data.stateError || ""
       guardWarning = data.guardWarning || ""
